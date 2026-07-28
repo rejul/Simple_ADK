@@ -6,7 +6,12 @@ from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from google.adk.cli.fast_api import get_fast_api_app
 from dotenv import load_dotenv
-
+from multi_tool_agent.agent import (
+    list_available_documents,
+    read_document_pages,
+    index_documents,
+    search_documents,
+)
 
 # Load environment variables from .env file if present
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -49,6 +54,26 @@ async def agent_info():
         "model": getattr(root_agent, "model", None),
         "tools": tools,
     }
+
+
+@app.get("/documents")
+async def api_list_documents():
+    return list_available_documents()
+
+
+@app.get("/documents/{filename}")
+async def api_read_document(filename: str, page_number: int = 1):
+    return read_document_pages(filename=filename, page_number=page_number)
+
+
+@app.post("/documents/index")
+async def api_index_documents():
+    return index_documents()
+
+
+@app.get("/documents/search")
+async def api_search_documents(query: str, n_results: int = 5):
+    return search_documents(query=query, n_results=n_results)
 
 
 if __name__ == "__main__":
